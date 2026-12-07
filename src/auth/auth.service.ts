@@ -75,7 +75,7 @@ export class AuthService implements OnModuleInit {
       user?.passwordHash ?? this.dummyPasswordHash,
     );
 
-    if (!user || !passwordFitsBcrypt || !passwordMatches) {
+    if (!user || !user.isActive || !passwordFitsBcrypt || !passwordMatches) {
       throw new UnauthorizedException('Invalid email or password');
     }
 

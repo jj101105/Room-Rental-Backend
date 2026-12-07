@@ -7,6 +7,7 @@ export interface UserResponseDto {
   lastName: string;
   email: string;
   role: UserRole;
+  isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -18,6 +19,7 @@ export function toUserResponse(user: User): UserResponseDto {
     lastName: user.lastName,
     email: user.email,
     role: user.role,
+    isActive: user.isActive,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };

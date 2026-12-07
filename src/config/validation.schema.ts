@@ -10,6 +10,7 @@ export const validationSchema = z
     DB_DATABASE: z.string().min(1),
     DB_USERNAME: z.string().min(1),
     DB_PASSWORD: z.string().default(''),
+    DB_ALLOW_PUBLIC_KEY_RETRIEVAL: z.enum(['true', 'false']).default('false'),
     JWT_SECRET: z.string().min(32),
     JWT_EXPIRES_IN: z.coerce.number().int().positive().default(900),
     DEFAULT_ADMIN_EMAIL: z.string().email().default('admin@gmail.com'),
@@ -17,4 +18,22 @@ export const validationSchema = z
     OBSERVE_APP_KEY: z.string().default(''),
     OBSERVE_APP_SECRET: z.string().default(''),
   })
-  .passthrough();
+  .passthrough()
+  .superRefine((environment, context) => {
+    if (environment.DB_ALLOW_PUBLIC_KEY_RETRIEVAL !== 'true') {
+      return;
+    }
+
+    const loopbackHosts = new Set(['localhost', '127.0.0.1', '::1']);
+    if (
+      environment.NODE_ENV === 'production' ||
+      !loopbackHosts.has(environment.DB_HOST.toLowerCase())
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['DB_ALLOW_PUBLIC_KEY_RETRIEVAL'],
+        message:
+          'Public key retrieval is only allowed for a loopback database in development or test',
+      });
+    }
+  });

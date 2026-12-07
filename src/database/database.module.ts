@@ -10,6 +10,9 @@ import { databaseConfiguration } from '../config/configuration.js';
       inject: [databaseConfiguration.KEY],
       useFactory: (database: ConfigType<typeof databaseConfiguration>) => ({
         ...database,
+        extra: database.allowPublicKeyRetrieval
+          ? { allowPublicKeyRetrieval: true }
+          : undefined,
         autoLoadEntities: true,
         synchronize: false,
         migrationsRun: false,

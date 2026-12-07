@@ -7,8 +7,11 @@ const rounds = 12;
 
 try {
   await dataSource.initialize();
-  const email = (process.env.DEFAULT_ADMIN_EMAIL ?? 'admin@gmail.com').trim().toLowerCase();
-  const password = process.env.DEFAULT_ADMIN_PASSWORD ?? '@dM1&12345';
+  const email = process.env.DEFAULT_ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.DEFAULT_ADMIN_PASSWORD;
+  if (!email || !password) {
+    throw new Error('Missing required environment variables: DEFAULT_ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD');
+  }
   const users = dataSource.getRepository(User);
   const existing = await users.findOneBy({ email });
   if (!existing) {

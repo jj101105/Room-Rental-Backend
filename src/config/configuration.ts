@@ -12,6 +12,8 @@ export const databaseConfiguration = registerAs('database', () => ({
   username: process.env.DB_USERNAME ?? '',
   password: process.env.DB_PASSWORD ?? '',
   database: process.env.DB_DATABASE ?? '',
+  allowPublicKeyRetrieval:
+    process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true',
 }));
 
 export const authConfiguration = registerAs('auth', () => ({
