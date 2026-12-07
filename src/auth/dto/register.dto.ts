@@ -1,15 +1,17 @@
 import { Transform } from 'class-transformer';
-import {
-  IsEmail,
-  IsEnum,
-  IsOptional,
-  IsString,
-  MaxLength,
-  MinLength,
-} from 'class-validator';
-import { UserRole } from '../../common/constants/user-role.enum.js';
+import { IsEmail, IsString, MaxLength, MinLength, Matches } from 'class-validator';
 
 export class RegisterDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  firstName!: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  lastName!: string;
+
   @Transform(({ value }) =>
     typeof value === 'string' ? value.trim().toLowerCase() : value,
   )
@@ -20,9 +22,11 @@ export class RegisterDto {
   @IsString()
   @MinLength(12)
   @MaxLength(72)
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/, {
+    message: 'Password must include uppercase, lowercase, number, and symbol',
+  })
   password!: string;
 
-  @IsOptional()
-  @IsEnum(UserRole)
-  role?: UserRole;
+  @IsString()
+  confirmPassword!: string;
 }

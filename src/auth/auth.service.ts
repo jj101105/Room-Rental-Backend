@@ -36,6 +36,9 @@ export class AuthService implements OnModuleInit {
   }
 
   async register(input: RegisterDto): Promise<AuthResponseDto> {
+    if (input.password !== input.confirmPassword) {
+      throw new BadRequestException('Password confirmation does not match');
+    }
     if (Buffer.byteLength(input.password, 'utf8') > 72) {
       throw new BadRequestException(
         'Password must not exceed 72 UTF-8 bytes',
@@ -44,11 +47,24 @@ export class AuthService implements OnModuleInit {
 
     const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
     const user = await this.users.create(
+      input.firstName.trim(),
+      input.lastName.trim(),
       input.email,
       passwordHash,
-      input.role ?? UserRole.STUDENT,
+      UserRole.USER,
     );
     return this.createAuthResponse(user);
+  }
+
+  async changePassword(user: User, currentPassword: string, newPassword: string): Promise<void> {
+    const stored = await this.users.findByEmailForAuthentication(user.email);
+    if (!stored || !(await bcrypt.compare(currentPassword, stored.passwordHash))) {
+      throw new UnauthorizedException('Current password is incorrect');
+    }
+    if (Buffer.byteLength(newPassword, 'utf8') > 72) {
+      throw new BadRequestException('Password must not exceed 72 UTF-8 bytes');
+    }
+    await this.users.updatePassword(user.id, await bcrypt.hash(newPassword, BCRYPT_ROUNDS));
   }
 
   async login(input: LoginDto): Promise<AuthResponseDto> {

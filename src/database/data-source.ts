@@ -1,6 +1,7 @@
 import { DataSource } from 'typeorm';
 import { CreateUsers1764800000000 } from './migrations/1764800000000-create-users.js';
 import { User } from '../users/entities/user.entity.js';
+import { UpdateUsersForAuth1764900000000 } from './migrations/1764900000000-update-users-for-auth.js';
 
 function requiredEnvironmentValue(name: string, allowEmpty = false): string {
   const value = process.env[name];
@@ -23,6 +24,6 @@ export default new DataSource({
   password: requiredEnvironmentValue('DB_PASSWORD', true),
   database: requiredEnvironmentValue('DB_DATABASE'),
   entities: [User],
-  migrations: [CreateUsers1764800000000],
+  migrations: [CreateUsers1764800000000, UpdateUsersForAuth1764900000000],
   synchronize: false,
 });

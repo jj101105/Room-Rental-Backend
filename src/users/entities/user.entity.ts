@@ -20,10 +20,16 @@ export class User {
   @Column({ name: 'password_hash', type: 'varchar', length: 60, select: false })
   passwordHash!: string;
 
+  @Column({ name: 'first_name', type: 'varchar', length: 100 })
+  firstName!: string;
+
+  @Column({ name: 'last_name', type: 'varchar', length: 100 })
+  lastName!: string;
+
   @Column({
     type: 'enum',
     enum: UserRole,
-    default: UserRole.STUDENT,
+    default: UserRole.USER,
   })
   role!: UserRole;
 

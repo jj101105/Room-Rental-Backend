@@ -42,6 +42,46 @@ $ npm run migration:run
 
 ## Compile and run the project
 
+## Authentication API
+
+Authentication routes use the `/api/v1/auth` prefix:
+
+| Method | Route | Access |
+|---|---|---|
+| POST | `/api/v1/auth/register` | Public; creates a `USER` account |
+| POST | `/api/v1/auth/login` | Public; login throttled to 5 attempts per minute per process/IP |
+| GET | `/api/v1/auth/me` | Bearer token required |
+| POST | `/api/v1/auth/logout` | Bearer token required; client discards token (JWT is stateless) |
+| PATCH | `/api/v1/auth/change-password` | Bearer token required |
+
+Registration requires `firstName`, `lastName`, `email`, `password`, and
+`confirmPassword`. Passwords must be at least 12 characters and include upper
+and lowercase letters, a number, and a symbol. Example:
+
+```json
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john@gmail.com",
+  "password": "Password123!",
+  "confirmPassword": "Password123!"
+}
+```
+
+Login accepts `{ "email": "john@gmail.com", "password": "Password123!" }`
+and returns a bearer `accessToken` plus the safe user profile. Set
+`JWT_SECRET` to a random secret of at least 32 characters and
+`JWT_EXPIRES_IN` to the access token lifetime in seconds (default `900`).
+
+Apply the user schema changes with `npm run migration:run`, then create the
+idempotent default administrator using `npm run seed:admin`. The seed reads
+`DEFAULT_ADMIN_EMAIL` and `DEFAULT_ADMIN_PASSWORD`; the example defaults are
+provided in `.env.example`. The seeded admin uses the same login endpoint.
+
+The project does not currently configure Swagger/OpenAPI.
+
+###
+
 ```bash
 # development
 $ npm run start

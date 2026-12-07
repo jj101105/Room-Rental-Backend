@@ -12,6 +12,8 @@ export const validationSchema = z
     DB_PASSWORD: z.string().default(''),
     JWT_SECRET: z.string().min(32),
     JWT_EXPIRES_IN: z.coerce.number().int().positive().default(900),
+    DEFAULT_ADMIN_EMAIL: z.string().email().default('admin@gmail.com'),
+    DEFAULT_ADMIN_PASSWORD: z.string().min(1).default('@dM1&12345'),
     OBSERVE_APP_KEY: z.string().default(''),
     OBSERVE_APP_SECRET: z.string().default(''),
   })

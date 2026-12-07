@@ -23,12 +23,14 @@ export class UsersService {
   ) {}
 
   async create(
+    firstName: string,
+    lastName: string,
     email: string,
     passwordHash: string,
     role: UserRole,
   ): Promise<User> {
     try {
-      return await this.users.save(this.users.create({ email, passwordHash, role }));
+      return await this.users.save(this.users.create({ firstName, lastName, email, passwordHash, role }));
     } catch (error) {
       if (isDuplicateEmailError(error)) {
         throw new ConflictException('An account with this email already exists');
@@ -47,5 +49,9 @@ export class UsersService {
       .addSelect('user.passwordHash')
       .where('user.email = :email', { email })
       .getOne();
+  }
+
+  async updatePassword(id: string, passwordHash: string): Promise<void> {
+    await this.users.update({ id }, { passwordHash });
   }
 }

@@ -17,6 +17,7 @@
     "migration:run": "npm run build && node --env-file=.env ./node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js",
     "migration:revert": "npm run build && node --env-file=.env ./node_modules/typeorm/cli.js migration:revert -d dist/database/data-source.js",
     "migration:show": "npm run build && node --env-file=.env ./node_modules/typeorm/cli.js migration:show -d dist/database/data-source.js",
+    "seed:admin": "npm run build && node --env-file=.env dist/database/seeds/admin.seed.js",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -11,7 +11,7 @@ import { toUserResponse } from './dto/user-response.dto.js';
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class UsersController {
   @Get('me')
-  @Roles(UserRole.STUDENT, UserRole.OWNER)
+  @Roles(UserRole.USER)
   getCurrentUser(@CurrentUser() user: User) {
     return toUserResponse(user);
   }
