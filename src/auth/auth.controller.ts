@@ -16,7 +16,7 @@ class ChangePasswordDto {
   newPassword!: string;
 }
 
-@Controller('api/v1/auth')
+@Controller('api/auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 

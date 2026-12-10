@@ -6,6 +6,7 @@ import {
   appConfiguration,
   authConfiguration,
   databaseConfiguration,
+  storageConfiguration,
 } from './config/configuration.js';
 import { validationSchema } from './config/validation.schema.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -14,6 +15,9 @@ import { UsersModule } from './users/users.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AdminModule } from './admin/admin.module.js';
+import { RoomsModule } from './rooms/rooms.module.js';
+import { UniversitiesModule } from './universities/universities.module.js';
+import { StorageModule } from './storage/storage.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -22,7 +26,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ConfigModule.forRoot({
       isGlobal: true,
       cache: true,
-      load: [appConfiguration, databaseConfiguration, authConfiguration],
+      load: [
+        appConfiguration,
+        databaseConfiguration,
+        authConfiguration,
+        storageConfiguration,
+      ],
       validationSchema,
     }),
     ObserveModule.forRoot({
@@ -35,6 +44,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     UsersModule,
     AuthModule,
     AdminModule,
+    UniversitiesModule,
+    RoomsModule,
+    StorageModule,
   ],
   controllers: [AppController],
   providers: [

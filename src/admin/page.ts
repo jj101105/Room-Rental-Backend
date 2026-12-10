@@ -90,6 +90,7 @@ export const adminPage = `<!doctype html>
       var searchTimer;
       var toastTimer;
       var apiBase='/api/v1';
+      var authBase='/api/auth';
       var loginScreen=document.getElementById('login-screen');
       var adminLayout=document.getElementById('admin-layout');
       function escapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,function(char){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char];});}
@@ -174,12 +175,14 @@ export const adminPage = `<!doctype html>
         var errorNode=document.getElementById('login-error');
         button.disabled=true;button.textContent='Signing in...';errorNode.textContent='';
         try{
-          var response=await fetch(apiBase+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value})});
+          var response=await fetch(authBase+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value})});
           var body=await response.json();
           if(!response.ok)throw new Error(body.message||'Sign in failed.');
           if(!body.user||body.user.role!=='ADMIN')throw new Error('This account does not have administrator access.');
           token=body.accessToken;
-          var me=await request('/auth/me');
+          var meResponse=await fetch(authBase+'/me',{headers:{Authorization:'Bearer '+token}});
+          var me=await meResponse.json();
+          if(!meResponse.ok)throw new Error(me.message||'Could not verify administrator account.');
           if(me.role!=='ADMIN'){logout();throw new Error('This account does not have administrator access.');}
           var name=[me.firstName,me.lastName].filter(Boolean).join(' ')||'Administrator';
           document.getElementById('admin-name').textContent=name;

@@ -1,8 +1,12 @@
 import { DataSource } from 'typeorm';
 import { CreateUsers1764800000000 } from './migrations/1764800000000-create-users.js';
-import { User } from '../users/entities/user.entity.js';
 import { UpdateUsersForAuth1764900000000 } from './migrations/1764900000000-update-users-for-auth.js';
 import { AddUserActiveStatus1765000000000 } from './migrations/1765000000000-add-user-active-status.js';
+import { CreateRoomFeature1765100000000 } from './migrations/1765100000000-create-room-feature.js';
+import { User } from '../users/entities/user.entity.js';
+import { University } from '../universities/entities/university.entity.js';
+import { Room } from '../rooms/entities/room.entity.js';
+import { RoomMedia } from '../rooms/entities/room-media.entity.js';
 
 function requiredEnvironmentValue(name: string, allowEmpty = false): string {
   const value = process.env[name];
@@ -44,11 +48,12 @@ export default new DataSource({
   password: requiredEnvironmentValue('DB_PASSWORD', true),
   database: requiredEnvironmentValue('DB_DATABASE'),
   extra: getDatabaseDriverOptions(),
-  entities: [User],
+  entities: [User, University, Room, RoomMedia],
   migrations: [
     CreateUsers1764800000000,
     UpdateUsersForAuth1764900000000,
     AddUserActiveStatus1765000000000,
+    CreateRoomFeature1765100000000,
   ],
   synchronize: false,
 });

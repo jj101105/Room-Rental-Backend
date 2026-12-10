@@ -17,6 +17,13 @@ export const validationSchema = z
     DEFAULT_ADMIN_PASSWORD: z.string().min(1).default('@dM1&12345'),
     OBSERVE_APP_KEY: z.string().default(''),
     OBSERVE_APP_SECRET: z.string().default(''),
+    R2_ACCOUNT_ID: z.string().min(1),
+    R2_ACCESS_KEY_ID: z.string().min(1),
+    R2_SECRET_ACCESS_KEY: z.string().min(1),
+    R2_BUCKET: z.string().min(1),
+    R2_PUBLIC_URL: z.string().url().refine((value) => value.startsWith('https://'), {
+      message: 'R2_PUBLIC_URL must use HTTPS',
+    }),
   })
   .passthrough()
   .superRefine((environment, context) => {

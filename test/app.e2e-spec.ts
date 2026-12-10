@@ -38,24 +38,26 @@ describe('AppController (e2e)', () => {
 
   it('registers, authenticates, and returns a safe current-user profile', async () => {
     const registration = await request(httpServer())
-      .post('/auth/register')
+      .post('/api/auth/register')
       .send({
+        firstName: 'Test',
+        lastName: 'User',
         email,
-        password: 'a-secure-password-123',
-        role: 'owner',
+        password: 'A-secure-password-123!',
+        confirmPassword: 'A-secure-password-123!',
       })
       .expect(201);
 
     expect(registration.body.user).toMatchObject({
       email,
-      role: 'owner',
+      role: 'USER',
     });
     expect(registration.body.user).not.toHaveProperty('passwordHash');
     expect(registration.body.accessToken).toEqual(expect.any(String));
 
     const login = await request(httpServer())
-      .post('/auth/login')
-      .send({ email, password: 'a-secure-password-123' })
+      .post('/api/auth/login')
+      .send({ email, password: 'A-secure-password-123!' })
       .expect(200);
     expect(login.body.accessToken).toEqual(expect.any(String));
 
@@ -65,7 +67,7 @@ describe('AppController (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200)
       .expect(({ body }) => {
-        expect(body).toMatchObject({ email, role: 'owner' });
+        expect(body).toMatchObject({ email, role: 'USER' });
         expect(body).not.toHaveProperty('passwordHash');
       });
 
@@ -73,25 +75,37 @@ describe('AppController (e2e)', () => {
   });
 
   it('rejects duplicate registrations and invalid credentials', async () => {
-    const payload = { email, password: 'a-secure-password-123' };
+    const payload = {
+      firstName: 'Test',
+      lastName: 'User',
+      email,
+      password: 'A-secure-password-123!',
+      confirmPassword: 'A-secure-password-123!',
+    };
     await request(httpServer())
-      .post('/auth/register')
+      .post('/api/auth/register')
       .send(payload)
       .expect(201);
 
     await request(httpServer())
-      .post('/auth/register')
+      .post('/api/auth/register')
       .send(payload)
       .expect(409);
 
     await request(httpServer())
-      .post('/auth/login')
+      .post('/api/auth/login')
       .send({ email, password: 'incorrect-password' })
       .expect(401);
 
     await request(httpServer())
-      .post('/auth/register')
-      .send({ email: 'not-an-email', password: 'short' })
+      .post('/api/auth/register')
+      .send({
+        firstName: 'Test',
+        lastName: 'User',
+        email: 'not-an-email',
+        password: 'short',
+        confirmPassword: 'short',
+      })
       .expect(400);
   });
 

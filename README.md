@@ -40,19 +40,35 @@ Configure the MySQL credentials and set `JWT_SECRET` to a unique value of at lea
 $ npm run migration:run
 ```
 
+## Run with Docker
+
+With Docker Compose installed and a configured `.env` file in the project root, start the API and MySQL:
+
+```bash
+docker compose up --build
+```
+
+Apply the database migrations once the services are running:
+
+```bash
+docker compose exec app node ./node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js
+```
+
+The API is available at `http://localhost:3000`. The MySQL database is `choul-now` with the development credentials `root` / `root`; it is available on `127.0.0.1:3306`. These credentials are for local development only. Database data persists in the `mysql_data` volume.
+
 ## Compile and run the project
 
 ## Authentication API
 
-Authentication routes use the `/api/v1/auth` prefix:
+Authentication routes use the `/api/auth` prefix:
 
 | Method | Route | Access |
 |---|---|---|
-| POST | `/api/v1/auth/register` | Public; creates a `USER` account |
-| POST | `/api/v1/auth/login` | Public; login throttled to 5 attempts per minute per process/IP |
-| GET | `/api/v1/auth/me` | Bearer token required |
-| POST | `/api/v1/auth/logout` | Bearer token required; client discards token (JWT is stateless) |
-| PATCH | `/api/v1/auth/change-password` | Bearer token required |
+| POST | `/api/auth/register` | Public; creates a `USER` account |
+| POST | `/api/auth/login` | Public; login throttled to 5 attempts per minute per process/IP |
+| GET | `/api/auth/me` | Bearer token required |
+| POST | `/api/auth/logout` | Bearer token required; client discards token (JWT is stateless) |
+| PATCH | `/api/auth/change-password` | Bearer token required |
 
 Registration requires `firstName`, `lastName`, `email`, `password`, and
 `confirmPassword`. Passwords must be at least 12 characters and include upper

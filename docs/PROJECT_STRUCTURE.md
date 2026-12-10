@@ -22,6 +22,25 @@ src/
 │   ├── users.service.ts
 │   ├── entities/user.entity.ts
 │   └── dto/
+├── rooms/
+│   ├── rooms.module.ts
+│   ├── rooms.controller.ts
+│   ├── rooms-admin.controller.ts
+│   ├── rooms.service.ts
+│   ├── room.mapper.ts
+│   ├── dto/
+│   ├── entities/
+│   └── rooms.service.spec.ts
+├── universities/
+│   ├── universities.module.ts
+│   ├── universities.controller.ts
+│   ├── universities.service.ts
+│   ├── dto/
+│   └── entities/
+├── storage/
+│   ├── storage.module.ts
+│   ├── storage.controller.ts
+│   └── storage.service.ts
 ├── config/
 │   ├── configuration.ts
 │   └── validation.schema.ts
@@ -36,7 +55,8 @@ src/
 └── ...
 
 test/
-└── app.e2e-spec.ts
+├── app.e2e-spec.ts
+└── rooms.e2e-spec.ts
 ```
 
 Generated files such as `dist/`, `node_modules/`, coverage reports, and TypeScript build caches are local outputs; do not edit or commit them.
@@ -51,13 +71,26 @@ Generated files such as `dist/`, `node_modules/`, coverage reports, and TypeScri
 - **Common:** `common/` contains only code shared across features: current-user and role decorators, authentication/role guards, and the user role enum.
 - **Tests:** unit tests stay beside their source as `*.spec.ts`; HTTP integration tests use `test/*.e2e-spec.ts`.
 
-The root `GET /` welcome page remains available. The initial JSON API routes are:
+The root `GET /` welcome page remains available. The JSON API routes include:
 
 | Method | Route | Access |
 | --- | --- | --- |
-| `POST` | `/auth/register` | Public |
-| `POST` | `/auth/login` | Public |
+| `POST` | `/api/auth/register` | Public |
+| `POST` | `/api/auth/login` | Public |
 | `GET` | `/users/me` | Bearer access token |
+| `GET` | `/universities` | Public |
+| `GET` | `/rooms` | Public, published rooms only |
+| `GET` | `/rooms/:id` | Public, published room only |
+| `POST` | `/rooms` | Bearer access token |
+| `GET` | `/rooms/mine` | Bearer access token |
+| `GET` | `/rooms/mine/:id` | Bearer access token |
+| `PATCH` | `/rooms/:id` | Owner only; DRAFT/PUBLISHED |
+| `POST` | `/rooms/:id/publish` | Owner only; DRAFT |
+| `PATCH` | `/rooms/:id/availability` | Owner only; PUBLISHED |
+| `DELETE` | `/rooms/:id` | Owner only; soft delete |
+| `POST` | `/uploads/presign` | Bearer access token |
+| `GET` | `/admin/rooms` | Admin |
+| `PATCH` | `/admin/rooms/:id/status` | Admin |
 
 DTOs are validated with the global `ValidationPipe`. Unknown body properties are rejected. Nest's standard exception handling returns consistent HTTP error bodies; controllers return explicit response objects and never expose password hashes.
 
